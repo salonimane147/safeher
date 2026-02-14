@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeHer - Women's Safety Navigator</title>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* { font-family: 'Quicksand', sans-serif; box-sizing: border-box; }
+.gradient-bg { background: linear-gradient(135deg,#fdf2f8,#f5f3ff,#fdf2f8); }
+.glass-card { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,0.9); }
+.sos-pulse { animation:pulse 1.5s infinite; }
+@keyframes pulse {
+0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.4);}
+50%{box-shadow:0 0 0 20px rgba(244,63,94,0);}
+}
+.map-container { background:linear-gradient(#e0f2fe,#ddd6fe,#fce7f3); position:relative; overflow:hidden; }
+.map-grid { background-image:linear-gradient(rgba(167,139,250,0.1)1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,0.1)1px,transparent 1px); background-size:30px 30px; }
+.route-line { stroke-dasharray:10,5; animation:dash 2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset:-30; } }
+.location-pin { animation:bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+.nav-tab.active { background:linear-gradient(135deg,#f9a8d4,#c4b5fd); color:white; }
+.safety-bar { background:linear-gradient(90deg,#86efac,#fde047,#fca5a5); }
+.fade-in { animation:fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+</style>
+</head>
+
+<body class="h-full">
+<div class="h-full w-full gradient-bg overflow-auto">
+
+<header class="glass-card px-4 py-3 sticky top-0">
+<div class="max-w-lg mx-auto">
+<h1 class="text-lg font-bold text-gray-800">SafeHer</h1>
+<p class="text-xs text-gray-500">Your Safety, Our Priority</p>
+</div>
+</header>
+
+<nav class="px-4 py-3">
+<div class="max-w-lg mx-auto flex gap-2">
+<button id="nav-home" class="nav-tab active flex-1 py-2 rounded-full bg-white shadow">Navigate</button>
+<button id="nav-community" class="nav-tab flex-1 py-2 rounded-full bg-white shadow text-gray-600">Community</button>
+</div>
+</nav>
+
+<main class="px-4 pb-32">
+
+<!-- HOME -->
+<div id="page-home" class="max-w-lg mx-auto space-y-4 fade-in">
+
+<div class="glass-card p-4 rounded-2xl space-y-3">
+<label class="text-sm font-semibold">Current Location</label>
+<input class="w-full p-3 border rounded-xl" placeholder="Enter current location">
+<label class="text-sm font-semibold">Destination</label>
+<input class="w-full p-3 border rounded-xl" placeholder="Where are you going?">
+</div>
+
+<div class="glass-card rounded-2xl overflow-hidden">
+<div class="map-container h-56 map-grid relative">
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 224">
+<path class="route-line" d="M80 180 Q120 150,160 130 T240 90 T320 60" fill="none" stroke="#a78bfa" stroke-width="4"/>
+<circle cx="80" cy="180" r="8" fill="#4ade80"/>
+</svg>
+<div class="location-pin absolute" style="left:75px; top:155px;">
+<svg class="w-10 h-10 text-pink-500" fill="currentColor" viewBox="0 0 24 24">
+<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+</svg>
+</div>
+</div>
+</div>
+
+<div class="glass-card p-4 rounded-2xl">
+<h3 class="text-sm font-semibold mb-3">Crowd Density</h3>
+<div class="flex justify-between bg-white p-3 rounded-xl shadow">
+<p class="font-semibold">Live Area Status</p>
+<span id="crowd" class="font-bold text-green-600">Low</span>
+</div>
+<div class="w-full h-2 rounded-full safety-bar mt-3"></div>
+</div>
+
+<div class="glass-card p-4 rounded-2xl">
+<h3 class="text-sm font-semibold mb-3">Nearest Police Help</h3>
+<div class="flex justify-between bg-white p-3 rounded-xl shadow">
+<div>
+<p class="font-semibold">Police Patrol Unit</p>
+<p class="text-xs">Distance: <span id="distance">1.2 km</span></p>
+</div>
+<div class="text-right">
+<p class="font-bold text-green-600">ETA</p>
+<p class="text-xs"><span id="eta">3 min</span></p>
+</div>
+</div>
+<div class="w-full h-2 rounded-full safety-bar mt-3"></div>
+</div>
+
+<div class="glass-card p-4 rounded-2xl">
+<h3 class="text-sm font-semibold mb-3">Route Status</h3>
+<div class="flex justify-between bg-white p-3 rounded-xl shadow">
+<p class="font-semibold">Time to Destination</p>
+<div id="travel-time" class="font-bold text-purple-600">12 min</div>
+</div>
+<div class="w-full h-2 rounded-full safety-bar mt-3"></div>
+</div>
+
+</div>
+
+<!-- COMMUNITY -->
+<div id="page-community" class="hidden max-w-lg mx-auto space-y-4 fade-in">
+
+<div class="glass-card p-4 rounded-2xl">
+<h2 class="font-bold text-lg">Community Reports</h2>
+<p class="text-sm text-gray-500">Nearby traveler alerts</p>
+</div>
+
+<div class="glass-card p-4 rounded-2xl bg-white">
+<p class="font-semibold">⚠ Dark alley reported</p>
+<p class="text-xs text-gray-500">2 min ago</p>
+</div>
+
+<div class="glass-card p-4 rounded-2xl bg-white">
+<p class="font-semibold">🚨 Suspicious activity</p>
+<p class="text-xs text-gray-500">10 min ago</p>
+</div>
+
+</div>
+
+</main>
+
+<!-- SOS -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2">
+<button id="sos" class="sos-pulse w-20 h-20 rounded-full bg-red-600 text-white font-bold shadow-xl">SOS</button>
+</div>
+
+<div id="overlay" class="hidden fixed inset-0 bg-red-600/95 flex items-center justify-center text-white text-center">
+<div>
+<h2 class="text-2xl font-bold">Emergency SOS Activated</h2>
+<p class="mt-2 mb-6">Sending live location + police proximity…</p>
+<button id="cancel" class="px-6 py-3 bg-white/20 rounded-full">Cancel</button>
+</div>
+</div>
+
+<script>
+// TAB FIX
+const navHome = document.getElementById("nav-home");
+const navCommunity = document.getElementById("nav-community");
+const pageHome = document.getElementById("page-home");
+const pageCommunity = document.getElementById("page-community");
+
+navHome.onclick = () => {
+pageHome.classList.remove("hidden");
+pageCommunity.classList.add("hidden");
+navHome.classList.add("active");
+navCommunity.classList.remove("active");
+};
+
+navCommunity.onclick = () => {
+pageCommunity.classList.remove("hidden");
+pageHome.classList.add("hidden");
+navCommunity.classList.add("active");
+navHome.classList.remove("active");
+};
+
+// POLICE
+let d=1.2,e=3;
+const distance = document.getElementById("distance");
+const eta = document.getElementById("eta");
+setInterval(()=>{if(d>0.2){d-=0.1;e-=0.2;distance.textContent=d.toFixed(1)+" km";eta.textContent=Math.ceil(e)+" min";}},1500);
+
+// TRAVEL
+let t=12;
+const travelTime = document.getElementById("travel-time");
+setInterval(()=>{if(t>1){t--;travelTime.textContent=t+" min";}else{travelTime.textContent="Arrived";}},3000);
+
+// CROWD
+const crowd = document.getElementById("crowd");
+const states=["Low","Medium","High"];
+const colors=["text-green-600","text-yellow-500","text-red-600"];
+setInterval(()=>{
+let i=Math.floor(Math.random()*3);
+crowd.textContent=states[i];
+crowd.className="font-bold "+colors[i];
+},4000);
+
+// SOS
+const sos=document.getElementById("sos");
+const overlay=document.getElementById("overlay");
+const cancel=document.getElementById("cancel");
+sos.onclick=()=>overlay.classList.remove("hidden");
+cancel.onclick=()=>overlay.classList.add("hidden");
+</script>
+
+</body>
+</html>
